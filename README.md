@@ -1,207 +1,75 @@
-# LiTime BMS BLE - Home Assistant Integration
+# LiTime BMS Japan
 
-[![HACS](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz)
-[![GitHub Release](https://img.shields.io/github/v/release/rubenmuehlhans/litime-ble-hacs)](https://github.com/rubenmuehlhans/litime-ble-hacs/releases)
+**Home Assistant 向け日本語版 · v1.0.1（開発中）**  
+Bluetooth Low Energy（BLE）で LiTime バッテリーの管理システム（BMS）に接続し、残量、電力、温度などを日本語で確認できる非公式のカスタム統合です。
 
-[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=rubenmuehlhans&repository=litime-ble-hacs&category=integration)
+> **動作確認の状況**  
+> 日本語版は実機での検証前です。日本向け 12V 320Ah Mini（4,096 Wh）でのデータ取得と充放電の操作は未確認です。太陽光の余剰電力に合わせた自動充電は今後の開発項目です。
 
-Home Assistant custom integration for monitoring and controlling **LiTime**, **Redodo**, and **PowerQueen** LiFePO4 batteries via Bluetooth Low Energy (BLE).
+## 確認できる項目
 
-## Features
+機種や BMS の仕様により、取得できる項目は異なります。
 
-- Automatic Bluetooth discovery of LiTime BMS devices
-- Real-time monitoring of battery status, voltages, temperatures, and more
-- Individual cell voltage monitoring (up to 16 cells)
-- Charge/discharge control via switches
-- Estimated time until 15% SOC (or full charge)
-- Protection and failure status reporting
-- Automatic reconnection and offline detection
-- Multi-battery support
-- German and English translations
+| 項目 | 主な表示内容 |
+| --- | --- |
+| 残量と容量 | バッテリー残量（SOC）、残容量、満充電容量、健全度（SOH） |
+| 充放電 | 総電圧、電流、電力、充電中・放電中の状態 |
+| セル | 各セルの電圧（最大16セル）、最高・最低電圧、セル間電圧差、バランス調整の状態 |
+| 温度と保護 | セル温度、MOSFET温度、保護機能の作動状況、故障状態 |
+| 使用履歴 | 放電サイクル数、累積放電量 |
 
-## Supported Devices
+**「充電許可」と「充電中」の違い**  
+「充電許可」は BMS が充電を受け入れる設定です。オンでも充電器から電力が供給されているとは限りません。実際の充電は「充電中」と電流・電力の値で確認してください。放電も同様です。
 
-This integration supports LiFePO4 batteries with BLE-capable BMS from:
+この統合には、外付けの AC 充電器やインバーターの電源を直接操作する機能はありません。
 
-- **LiTime** (device name prefix `LT-`)
-- **Redodo** (device name prefix `LT-` or `L-`)
-- **PowerQueen** (device name prefix `LT-` or `L-`)
+## インストール前の確認
 
-The BMS must advertise BLE service UUID `0xFFE0`.
+- Home Assistant 2024.2.0 以降が設定上の最低要件です。
+- Home Assistant で [Bluetooth 統合](https://www.home-assistant.io/integrations/bluetooth/)を有効にし、接続可能な Bluetooth アダプターまたはアクティブ接続に対応した [ESPHome Bluetooth Proxy](https://esphome.io/components/bluetooth_proxy/) を用意してください。
+- 現在の自動検出条件は、Bluetooth 名が `LT-` で始まる接続可能な機器です。
 
-## Requirements
+> **元の LiTime BMS BLE を使用中の方へ**  
+> 日本語版と元の統合は、内部識別子と保存先（`custom_components/litime_bms_ble`）が共通です。両方を同時にインストールするとファイルが競合します。切り替える場合は事前にバックアップを取り、元の統合を残したまま上書きしないでください。
 
-- Home Assistant 2024.2.0 or newer
-- Bluetooth adapter on the Home Assistant host (built-in, USB dongle, or ESPHome Bluetooth Proxy)
-- The BMS must not be connected to another BLE client (e.g. an ESP32 running ESPHome) at the same time
+## Marketplace からの新規導入
 
-## Installation
+1. Marketplace の右上にある「⋮」から「カスタムリポジトリ」を開きます。
+2. 下記の URL を入力し、種類を「統合（Integration）」にして追加します。
 
-### HACS (recommended)
+   ```text
+   https://github.com/luvluvpucchin/litime-bms-japan
+   ```
 
-1. Open HACS in Home Assistant
-2. Click the three dots in the top right corner and select **Custom repositories**
-3. Add `https://github.com/rubenmuehlhans/litime-ble-hacs` as a custom repository with category **Integration**
-4. Search for **LiTime BMS BLE** and install it
-5. Restart Home Assistant
+3. 「LiTime BMS Japan」を検索し、リポジトリの所有者が `luvluvpucchin` であることを確認してダウンロードします。
+4. Home Assistant を再起動し、「設定」→「デバイスとサービス」を開きます。
+5. 自動検出された機器を選択します。表示されない場合は「統合を追加」から「LiTime BMS Japan」を検索してください。設定画面の一部には元の名称「LiTime BMS BLE」が表示される場合があります。
 
-### Manual
+## 接続後のチェック
 
-1. Download the `custom_components/litime_bms_ble` folder from this repository
-2. Copy it into your Home Assistant `config/custom_components/` directory
-3. Restart Home Assistant
+まずはスイッチを操作せず、純正アプリで記録した残量・総電圧・温度と照合します。次に、電流や電力が実際の使用状況に応じて更新されることを確認します。
 
-## Configuration
+| 症状 | 確認すること |
+| --- | --- |
+| 機器が見つからない | Bluetooth 名と受信範囲を確認し、純正アプリとの接続を一度切ります。 |
+| 機器は見つかるが値が出ない | Bluetooth 接続の状態と Home Assistant のログを確認します。プロキシ使用時はアクティブ接続の設定も確認します。 |
+| 一部の項目だけ値が出ない | 機種のセル数と純正アプリで取得できる項目を確認します。取得できない値はゼロとして扱わないでください。 |
 
-### Automatic discovery
+## 今後の開発予定
 
-If your Home Assistant host has a Bluetooth adapter, LiTime batteries within range will be discovered automatically. A notification will appear prompting you to set up the device.
+- 日本向け 12V 320Ah Mini での接続、データ更新、切断後の再接続を検証
+- 充放電の許可設定と実際の動作を照合
+- 余剰電力と残量を条件にした充電管理、通信異常時の通知、音声アナウンスの作例を追加
 
-### Manual setup
+## 更新履歴
 
-1. Go to **Settings** > **Devices & Services** > **Add Integration**
-2. Search for **LiTime BMS BLE**
-3. Select your battery from the list of discovered devices
+| バージョン | 変更内容 |
+| --- | --- |
+| 1.0.1 | 日本語翻訳を追加し、統合名と Marketplace の表示名を LiTime BMS Japan に変更 |
+| 1.0.0 | ベースとなった LiTime BMS BLE のバージョン |
 
-## Entities
+## 原作者とライセンス
 
-### Sensors
+本プロジェクトは [rubenmuehlhans 氏の LiTime BMS BLE](https://github.com/rubenmuehlhans/litime-ble-hacs) から派生しました。原作者による [BLE 通信仕様](https://github.com/rubenmuehlhans/litime-ble-hacs#ble-protocol) と [ライセンス表記（MIT）](https://github.com/rubenmuehlhans/litime-ble-hacs#license) は元のリポジトリで確認できます。
 
-| Sensor | Unit | Description |
-|---|---|---|
-| Total voltage | V | Battery pack total voltage |
-| Current | A | Charge/discharge current (negative = discharging) |
-| Power | W | Calculated power (voltage x current) |
-| State of charge | % | Battery charge level (SOC) |
-| State of health | % | Battery health (SOH) |
-| Cell temperature | °C | Battery cell temperature |
-| MOSFET temperature | °C | BMS MOSFET temperature |
-| Remaining capacity | Ah | Remaining usable capacity |
-| Full charge capacity | Ah | Capacity at full charge |
-| Discharge cycles | - | Total discharge cycle count |
-| Total discharge | Ah | Cumulative discharge |
-| Min cell voltage | V | Lowest individual cell voltage |
-| Max cell voltage | V | Highest individual cell voltage |
-| Delta cell voltage | V | Difference between min and max cell voltage |
-| Cell voltage 1-16 | V | Individual cell voltages |
-| Protection status | - | Active protection alerts (or "OK") |
-| Failure status | - | Active failure alerts (or "OK") |
-| Estimated time at 15% SOC | - | Timestamp when 15% SOC will be reached (or full charge when charging) |
-| Remaining time to 15% SOC | h | Hours until 15% SOC is reached (or full charge when charging) |
-
-### Binary Sensors
-
-| Sensor | Description |
-|---|---|
-| Charging | Battery is currently charging |
-| Discharging | Battery is currently discharging |
-| Balancing | Cells are being balanced |
-| Online | BLE connection is active |
-
-### Switches
-
-| Switch | Description |
-|---|---|
-| Charging | Enable/disable charging |
-| Discharging | Enable/disable discharging |
-| Connection | Enable/disable the BLE connection (turns off polling and disconnects) |
-
-## BLE Protocol
-
-The integration communicates with the BMS using GATT over BLE:
-
-- **Service UUID:** `0000FFE0-0000-1000-8000-00805F9B34FB`
-- **Notify characteristic (FFE1):** Receives status responses from the BMS
-- **Write characteristic (FFE2):** Sends commands to the BMS
-
-### Command frame format
-
-Commands are 8 bytes:
-
-```
-{0x00, 0x00, 0x04, 0x01, CMD, 0x55, 0xAA, CHECKSUM}
-```
-
-Checksum = `0x04 + CMD`
-
-### Commands
-
-| Command | Code | Checksum | Description |
-|---|---|---|---|
-| Query status | `0x13` | `0x17` | Request 104-byte status response |
-| Charge on | `0x0A` | `0x0E` | Enable charging |
-| Charge off | `0x0B` | `0x0F` | Disable charging |
-| Discharge on | `0x0C` | `0x10` | Enable discharging |
-| Discharge off | `0x0D` | `0x11` | Disable discharging |
-
-### Status response format
-
-The BMS responds with a notification on FFE1. Valid status responses have byte `[2] == 0x65`. The response is at least 104 bytes, little-endian:
-
-| Offset | Size | Type | Description |
-|---|---|---|---|
-| 2 | 1 | uint8 | Response marker (`0x65` for status) |
-| 12-15 | 4 | uint32 | Total voltage (mV) |
-| 16-47 | 32 | 16x uint16 | Cell voltages (mV each) |
-| 48-51 | 4 | int32 | Current (mA, negative = discharging) |
-| 52-53 | 2 | int16 | Cell temperature (°C) |
-| 54-55 | 2 | int16 | MOSFET temperature (°C) |
-| 62-63 | 2 | uint16 | Remaining capacity (x0.01 Ah) |
-| 64-65 | 2 | uint16 | Full charge capacity (x0.01 Ah) |
-| 68-71 | 4 | uint32 | Heat state (bit 0x80 = discharge disabled) |
-| 76-79 | 4 | uint32 | Protection flags |
-| 80-83 | 4 | uint32 | Failure flags |
-| 84-87 | 4 | uint32 | Balancing state (per byte per cell) |
-| 88-89 | 2 | uint16 | Battery state (0x0000=discharging, 0x0001=charging, 0x0004=charge disabled) |
-| 90-91 | 2 | uint16 | State of charge (%) |
-| 92-93 | 2 | uint16 | State of health (%) |
-| 96-99 | 4 | uint32 | Discharge cycle count |
-| 100-103 | 4 | uint32 | Total discharge (mAh) |
-
-### Protection flags
-
-| Flag | Value | Description |
-|---|---|---|
-| Overcharge | `0x00000004` | Cell overcharge protection |
-| Over-discharge | `0x00000020` | Cell over-discharge protection |
-| Charge overcurrent | `0x00000040` | Charge current too high |
-| Discharge overcurrent | `0x00000080` | Discharge current too high |
-| High temp 1 | `0x00000100` | Temperature warning level 1 |
-| High temp 2 | `0x00000200` | Temperature warning level 2 |
-| Low temp 1 | `0x00000400` | Low temperature warning level 1 |
-| Low temp 2 | `0x00000800` | Low temperature warning level 2 |
-| Short circuit | `0x00004000` | Short circuit detected |
-
-## Troubleshooting
-
-### Battery not discovered
-
-- Ensure Bluetooth is enabled on your Home Assistant host
-- Check that the battery is powered on and within BLE range (~10m)
-- LiTime batteries advertise with names starting with `LT-` or `L-`
-- Make sure no other BLE client (e.g. ESP32 with ESPHome) is connected to the BMS - BLE only allows one connection at a time
-- Try adding the integration manually via **Settings** > **Devices & Services** > **Add Integration**
-
-### "Timeout waiting for response"
-
-- The BMS is connected but not responding to queries
-- Check that the BMS firmware supports the status query command (`0x13`)
-- Check the Home Assistant logs for debug output (`Notification: ... hex=...`)
-
-### Connection drops / "InProgress" errors
-
-- BLE range is limited to approximately 10 meters
-- Consider using an [ESPHome Bluetooth Proxy](https://esphome.github.io/bluetooth-proxies/) to extend range
-- The integration polls every 30 seconds and automatically reconnects
-- If you see `InProgress` errors, restart Home Assistant to reset the Bluetooth adapter state
-
-### Sensors show "Unavailable"
-
-- The battery may be out of BLE range or powered off
-- Check the **Online** binary sensor for connection status
-- The integration starts with all sensors unavailable and updates them once a successful BLE response is received
-- Use the **Connection** switch to manually disconnect/reconnect
-
-## License
-
-This project is licensed under the MIT License.
+日本語化・管理担当は [@luvluvpucchin](https://github.com/luvluvpucchin) です。
