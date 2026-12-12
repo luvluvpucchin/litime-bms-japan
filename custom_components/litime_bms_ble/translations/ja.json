@@ -1,0 +1,152 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "LiTime BMS BLE",
+        "description": "LiTime BMS機器を選択するか、Bluetoothアドレスを手動で入力してください。",
+        "data": {
+          "device_address": "Bluetoothアドレス"
+        }
+      },
+      "bluetooth_confirm": {
+        "title": "LiTime BMS BLE",
+        "description": "{name} をセットアップしますか？"
+      }
+    },
+    "abort": {
+      "already_configured": "この機器は設定済みです",
+      "no_devices_found": "近くにLiTime BMS機器が見つかりませんでした"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "total_voltage": {
+        "name": "総電圧"
+      },
+      "current": {
+        "name": "電流"
+      },
+      "power": {
+        "name": "電力"
+      },
+      "state_of_charge": {
+        "name": "バッテリー残量（SOC）"
+      },
+      "state_of_health": {
+        "name": "バッテリー健全度（SOH）"
+      },
+      "cell_temperature": {
+        "name": "セル温度"
+      },
+      "mosfet_temperature": {
+        "name": "MOSFET温度"
+      },
+      "remaining_capacity": {
+        "name": "残容量"
+      },
+      "full_charge_capacity": {
+        "name": "満充電容量"
+      },
+      "discharge_cycles": {
+        "name": "放電サイクル数"
+      },
+      "total_discharge_ah": {
+        "name": "累積放電量"
+      },
+      "min_cell_voltage": {
+        "name": "最低セル電圧"
+      },
+      "max_cell_voltage": {
+        "name": "最高セル電圧"
+      },
+      "delta_cell_voltage": {
+        "name": "セル間電圧差"
+      },
+      "protection_status": {
+        "name": "保護機能の作動状況"
+      },
+      "failure_status": {
+        "name": "故障状態"
+      },
+      "estimate_15_soc_time": {
+        "name": "残量15%の予想到達時刻"
+      },
+      "remaining_time_hours": {
+        "name": "残量15%までの残り時間"
+      },
+      "cell_voltage_1": {
+        "name": "セル1の電圧"
+      },
+      "cell_voltage_2": {
+        "name": "セル2の電圧"
+      },
+      "cell_voltage_3": {
+        "name": "セル3の電圧"
+      },
+      "cell_voltage_4": {
+        "name": "セル4の電圧"
+      },
+      "cell_voltage_5": {
+        "name": "セル5の電圧"
+      },
+      "cell_voltage_6": {
+        "name": "セル6の電圧"
+      },
+      "cell_voltage_7": {
+        "name": "セル7の電圧"
+      },
+      "cell_voltage_8": {
+        "name": "セル8の電圧"
+      },
+      "cell_voltage_9": {
+        "name": "セル9の電圧"
+      },
+      "cell_voltage_10": {
+        "name": "セル10の電圧"
+      },
+      "cell_voltage_11": {
+        "name": "セル11の電圧"
+      },
+      "cell_voltage_12": {
+        "name": "セル12の電圧"
+      },
+      "cell_voltage_13": {
+        "name": "セル13の電圧"
+      },
+      "cell_voltage_14": {
+        "name": "セル14の電圧"
+      },
+      "cell_voltage_15": {
+        "name": "セル15の電圧"
+      },
+      "cell_voltage_16": {
+        "name": "セル16の電圧"
+      }
+    },
+    "binary_sensor": {
+      "charging": {
+        "name": "充電中"
+      },
+      "discharging": {
+        "name": "放電中"
+      },
+      "balancing": {
+        "name": "セルバランス調整中"
+      },
+      "online": {
+        "name": "オンライン"
+      }
+    },
+    "switch": {
+      "charging_switch": {
+        "name": "充電許可"
+      },
+      "discharging_switch": {
+        "name": "放電許可"
+      },
+      "connection": {
+        "name": "Bluetooth接続"
+      }
+    }
+  }
+}
