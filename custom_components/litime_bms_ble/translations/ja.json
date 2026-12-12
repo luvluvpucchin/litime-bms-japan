@@ -2,14 +2,14 @@
   "config": {
     "step": {
       "user": {
-        "title": "LiTime BMS BLE",
+   　  "title": "LiTime BMS Japan",
         "description": "LiTime BMS機器を選択するか、Bluetoothアドレスを手動で入力してください。",
         "data": {
           "device_address": "Bluetoothアドレス"
         }
       },
       "bluetooth_confirm": {
-        "title": "LiTime BMS BLE",
+     　"title": "LiTime BMS Japan",
         "description": "{name} をセットアップしますか？"
       }
     },
