@@ -1,18 +1,18 @@
 {
   "domain": "litime_bms_ble",
-  "name": "LiTime BMS BLE",
+  "name": "LiTime BMS Japan",
   "bluetooth": [
     {
       "local_name": "LT-*",
       "connectable": true
     }
   ],
-  "codeowners": ["@rubenmuehlhans"],
+  "codeowners": ["@luvluvpucchin"],
   "config_flow": true,
   "dependencies": ["bluetooth"],
-  "documentation": "https://github.com/rubenmuehlhans/litime-ble-hacs",
+  "documentation": "https://github.com/luvluvpucchin/litime-bms-japan",
   "iot_class": "local_polling",
-  "issue_tracker": "https://github.com/rubenmuehlhans/litime-ble-hacs/issues",
+  "issue_tracker": "https://github.com/luvluvpucchin/litime-bms-japan/issues",
   "requirements": [],
-  "version": "1.0.0"
+  "version": "1.0.1"
 }
